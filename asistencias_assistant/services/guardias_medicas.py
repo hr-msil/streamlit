@@ -91,13 +91,12 @@ def normalizar_hoja_guardia(df, nombre_oficina):
     # Por ahora es esto, después hay que procesarlo bien y no tiene que quedar solo estas columnas
     df = df[["legajo", "nombre", "tipo_guardia", "total"]]
 
-    df = df.groupby(["legajo", "nombre", "tipo_guardia"], as_index = False)["total"].sum()
+    df = df.groupby(["legajo", "tipo_guardia"], as_index=False)["total"].sum()
 
-    df_pivot = df.pivot(
-        index = "legajo",
-        columns = "tipo_guardia",
-        values = "total"
-    ).reset_index()
+    df_pivot = df.pivot_table(
+    index="legajo", columns="tipo_guardia", values="total",
+    aggfunc="sum", fill_value=0,
+).reset_index()
 
     return df_pivot
 
