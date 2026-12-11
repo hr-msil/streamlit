@@ -57,8 +57,9 @@ def dividir_oficinas(df: pd.DataFrame) -> tuple[list[pd.DataFrame], list[str]]:
     for oficina in oficinas_unicas:
 
         df_oficina = df[df["Oficina"] == oficina]
-        df_oficina_na = df_oficina[(df_oficina["Fecha fin según tarea"].isna()) & (df_oficina["Evaluación"] != "Enviar nota de designación") ]
-
+        #df_oficina_na = df_oficina[(df_oficina["Fecha fin según tarea"].isna()) & (df_oficina["Evaluación"] != "Enviar nota de designación") ]
+        df_oficina_na = df_oficina[(df_oficina["Fecha fin según tarea"].isna())]
+        
         if df_oficina_na.shape[0] == 0:
         #Si no hay ningun na en niguna de las filas del dataFrame filtrado por oficina, lo carga y lo devuleve, en caso contrario no lo carga
             df_oficinas.append(df_oficina)
