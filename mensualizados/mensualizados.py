@@ -15,7 +15,7 @@ from openpyxl.utils import get_column_letter
 
 FORMATOS = {
     'Fecha Ingreso Cargo': 'd/m/yyyy',
-    'Fecha Egreso Cargo': 'd/m/yyyy',
+    'Fecha fin según tarea': 'd/m/yyyy',
     'Bonificación': 'str'
 }
 
@@ -40,13 +40,13 @@ def borrar_ultimas_columnas(df: pd.DataFrame, n: int) -> pd.DataFrame:
 def dividir_oficinas(df: pd.DataFrame) -> tuple[list[pd.DataFrame], list[str]]:
     """
     Precondicion: que el DataFrame pertenezca al área de ambiente y espacio público/desarrollo humano y deportes/educación, cultura y trabajo.
-    Si cuando filtramos por el nombre de oficina, tenemos alguna fila en la columna de Fecha Egreso Cargo con algún valor nan, no agrega esa oficina a la lista
+    Si cuando filtramos por el nombre de oficina, tenemos alguna fila en la columna de Fecha fin según tarea con algún valor nan, no agrega esa oficina a la lista
     de dataFrames resultantes
 
     :param df: archivo .xlsx subido por la secretaría para ser procesado
     :type df: pd.DataFrame
-    :return: lista de dataFrames separados por oficinas con ninguna de sus filas en la columna "Fecha Egreso Cargo" con valor nan. Lista de strings
-    con los nombres de las oficinas que tienen algpun valor de "Fecha Egreso Cargo" por completar.
+    :return: lista de dataFrames separados por oficinas con ninguna de sus filas en la columna "Fecha fin según tarea" con valor nan. Lista de strings
+    con los nombres de las oficinas que tienen algpun valor de "Fecha fin según tarea" por completar.
     :rtype: tuple[list[pd.DataFrame],list[str]]
     """
 
@@ -57,7 +57,7 @@ def dividir_oficinas(df: pd.DataFrame) -> tuple[list[pd.DataFrame], list[str]]:
     for oficina in oficinas_unicas:
 
         df_oficina = df[df["Oficina"] == oficina]
-        df_oficina_na = df_oficina[(df_oficina["Fecha Egreso Cargo"].isna()) & (df_oficina["Evaluación"] != "Enviar nota de designación") ]
+        df_oficina_na = df_oficina[(df_oficina["Fecha fin según tarea"].isna()) & (df_oficina["Evaluación"] != "Enviar nota de designación") ]
 
         if df_oficina_na.shape[0] == 0:
         #Si no hay ningun na en niguna de las filas del dataFrame filtrado por oficina, lo carga y lo devuleve, en caso contrario no lo carga
@@ -165,8 +165,8 @@ else:
                 df_oficina = df_oficina[
                     (df_oficina["Evaluación"] != "Enviar nota de designación") &
                     ~(
-                        df_oficina["Fecha Egreso Cargo"].astype(str).str.contains(pattern, na=False) |
-                        (df_oficina["Fecha Egreso Cargo"].astype(str) == "Art. 32")
+                        df_oficina["Fecha fin según tarea"].astype(str).str.contains(pattern, na=False) |
+                        (df_oficina["Fecha fin según tarea"].astype(str) == "Art. 32")
                     )
                 ]
                 if df_oficina.shape[0] == 0: continue
@@ -176,11 +176,11 @@ else:
                 with pd.option_context('future.no_silent_downcasting', True):
                     df_oficina = df_oficina.fillna('').infer_objects(copy=False)
                 
-                fechas_distintas = df_oficina["Fecha Egreso Cargo"].unique()
+                fechas_distintas = df_oficina["Fecha fin según tarea"].unique()
                 for fecha in fechas_distintas:
 
                     df_oficina_fecha = df_oficina[
-                        df_oficina["Fecha Egreso Cargo"] == fecha
+                        df_oficina["Fecha fin según tarea"] == fecha
                     ].reset_index(drop=True)
 
                     outputi = io.BytesIO()
