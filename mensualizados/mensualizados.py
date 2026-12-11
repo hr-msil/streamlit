@@ -163,8 +163,15 @@ else:
     
                 df_oficina = df_oficina.reset_index(drop=True)
                 # Opción B: excluir filas donde se cumple CUALQUIERA de las dos condiciones de fecha
+                #df_oficina = df_oficina[
+                #    (df_oficina["Evaluación"] != "Enviar nota de designación") &
+                #    ~(
+                #        df_oficina["Fecha fin según tarea"].astype(str).str.contains(pattern, na=False) |
+                #        (df_oficina["Fecha fin según tarea"].astype(str) == "Art. 32")
+                #    )
+                #]
+
                 df_oficina = df_oficina[
-                    (df_oficina["Evaluación"] != "Enviar nota de designación") &
                     ~(
                         df_oficina["Fecha fin según tarea"].astype(str).str.contains(pattern, na=False) |
                         (df_oficina["Fecha fin según tarea"].astype(str) == "Art. 32")
