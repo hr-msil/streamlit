@@ -15,6 +15,7 @@ from openpyxl.utils import get_column_letter
 
 FORMATOS = {
     'Fecha Ingreso Cargo': 'd/m/yyyy',
+    'Fecha Inicio': 'd/m/yyyy',
     'Fecha fin según tarea': 'd/m/yyyy',
     'Bonificación': 'str'
 }
@@ -35,6 +36,39 @@ def borrar_ultimas_columnas(df: pd.DataFrame, n: int) -> pd.DataFrame:
     df = df.drop(df.columns[columnas_a_eliminar], axis=1)
 
     return df
+
+
+def convertir_fechas(df: pd.DataFrame, columnas: list[str]) -> pd.DataFrame:
+    """
+    Convierte a fecha real las columnas indicadas (que pueden venir como texto dd/mm/yyyy).
+    Los valores que no se puedan interpretar como fecha se dejan como estaban.
+
+    :param df: DataFrame completo
+    :param columnas: Nombres de las columnas a convertir (si no existen se ignoran)
+    :return: DataFrame con las columnas convertidas a fecha
+    """
+
+    for columna in columnas:
+        if columna in df.columns:
+            convertidas = pd.to_datetime(df[columna], dayfirst=True, errors="coerce", format="mixed")
+            df[columna] = convertidas.where(convertidas.notna(), df[columna])
+
+    return df
+
+
+def borrar_columnas_posteriores(df: pd.DataFrame, columna: str) -> pd.DataFrame:
+    """
+    Borra todas las columnas que están después de `columna` (la columna se conserva).
+    Así no importa cuántas columnas extra traiga cada archivo/hoja (p. ej. RENOVACION).
+
+    :param df: DataFrame completo
+    :param columna: Nombre de la última columna a conservar
+    :return: DataFrame sin las columnas posteriores a `columna`
+    """
+
+    pos = df.columns.get_loc(columna)
+
+    return df.iloc[:, :pos + 1]
 
 
 def dividir_oficinas(df: pd.DataFrame) -> tuple[list[pd.DataFrame], list[str]]:
@@ -155,6 +189,8 @@ else:
                 
             df["Categoría"] = df["Categoría"].replace("NO CATEGORIZADO", 999)
 
+            df = convertir_fechas(df, ["Fecha Inicio"])
+
             #Filtrar dataFrame sacando los que tienen en Evaluación es distinta a enviar nota de designación
 
             df_oficinas,oficinas_nan = dividir_oficinas(df)
@@ -179,7 +215,7 @@ else:
                 ]
                 if df_oficina.shape[0] == 0: continue
                 oficina = df_oficina["Oficina"].unique()  # Array de valores únicos
-                df_oficina = borrar_ultimas_columnas(df_oficina,7)
+                df_oficina = borrar_columnas_posteriores(df_oficina, "Fecha fin según tarea")
                 df_oficina = df_oficina.reset_index(drop=True)
                 with pd.option_context('future.no_silent_downcasting', True):
                     df_oficina = df_oficina.fillna('').infer_objects(copy=False)
